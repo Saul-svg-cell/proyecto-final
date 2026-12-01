@@ -313,22 +313,39 @@ with tabs[0]:
 with tabs[1]:
     st.header("02 // ANÁLISIS EXPLORATORIO Y DETECCIÓN DE ANOMALÍAS (TUKEY)")
 
-    resumen_u2 = df_seguro.groupby("plataforma").agg(
-        Jugadores=("ganancia_usd", "count"),
-        Media_USD=("ganancia_usd", "mean"),
-        Mediana_USD=("ganancia_usd", "median"),
-        Std_USD=("ganancia_usd", "std"),
-        Rango_USD=("ganancia_usd", lambda x: x.max() - x.min()),
-        Media_FPS=("fps_promedio", "mean"),
-        Mediana_FPS=("fps_promedio", "median")
-    ).round(2)
-    st.dataframe(resumen_u2, use_container_width=True)
+    col_t1, col_t2 = st.columns(2)
+    with col_t1:
+        st.subheader("💰 ESTADÍSTICA DE GANANCIAS (USD)")
+        resumen_usd = df_seguro.groupby("plataforma").agg(
+            Jugadores=("ganancia_usd", "count"),
+            Media_USD=("ganancia_usd", "mean"),
+            Mediana_USD=("ganancia_usd", "median"),
+            Std_USD=("ganancia_usd", "std"),
+            Min_USD=("ganancia_usd", "min"),
+            Max_USD=("ganancia_usd", "max"),
+            Rango_USD=("ganancia_usd", lambda x: x.max() - x.min())
+        ).round(2)
+        st.dataframe(resumen_usd, use_container_width=True)
+
+    with col_t2:
+        st.subheader("⚡ ESTADÍSTICA DE RENDIMIENTO (FPS)")
+        resumen_fps = df_seguro.groupby("plataforma").agg(
+            Registros=("fps_promedio", "count"),
+            Media_FPS=("fps_promedio", "mean"),
+            Mediana_FPS=("fps_promedio", "median"),
+            Std_FPS=("fps_promedio", "std"),
+            Min_FPS=("fps_promedio", "min"),
+            Max_FPS=("fps_promedio", "max"),
+            Rango_FPS=("fps_promedio", lambda x: x.max() - x.min())
+        ).round(2)
+        st.dataframe(resumen_fps, use_container_width=True)
 
     st.markdown(f"""
-    **Diagnóstico de Dispersión y Outliers (Regla de Tukey en Ganancias):**
-    * **Cuartiles:** $Q_1 = \\${q1_gan:.2f}$ | $Q_3 = \\${q3_gan:.2f}$ | $IQR = \\${iqr_gan:.2f}$ | **Límite Superior:** **$\\${lim_sup_gan:.2f}$ USD**.
-    * **Anomalías Detectadas:** Cobros atípicos de **$\\$340.00$** y **$\\$315.50$ USD** (duplicación en pasarela de pagos) y **240 FPS** (FPS desbloqueados en menú sin carga gráfica real).
-    * **Hallazgo entre Subgrupos:** PC supera a Consola en mediana de FPS y gasto, pero su desviación estándar es casi el triple por la fragmentación de hardware.
+    **Diagnóstico de Dispersión y Outliers (Regla de Tukey en Ganancias y FPS):**
+    * **Cuartiles Ganancias (USD):** Q1 = **\\${q1_gan:.2f}** | Q3 = **\\${q3_gan:.2f}** | IQR = **\\${iqr_gan:.2f}** | **Límite Superior:** **\\${lim_sup_gan:.2f} USD**.
+    * **Cuartiles Rendimiento (FPS):** Q1 = **{q1_fps:.1f} FPS** | Q3 = **{q3_fps:.1f} FPS** | IQR = **{iqr_fps:.1f} FPS** | **Límite Superior:** **{lim_sup_fps:.1f} FPS**.
+    * **Anomalías Detectadas:** Cobros atípicos de **\\$340.00** y **\\$315.50 USD** (duplicación en pasarela de pagos) y **240.0 FPS** (FPS desbloqueados en menú sin carga gráfica real).
+    * **Hallazgo entre Subgrupos:** PC supera a Consola en mediana de FPS y gasto, pero su desviación estándar es más del triple debido a la fragmentación de hardware.
     """)
 
     fig_u2, axes = plt.subplots(1, 2, figsize=(12, 4.4))
@@ -338,7 +355,7 @@ with tabs[1]:
     axes[0].legend()
 
     sns.boxplot(data=df_seguro, x="plataforma", y="ganancia_usd", ax=axes[1], palette=["#00f5d4", "#ff007f"])
-    axes[1].set_title("BOXPLOT COMPARATIVO (OUTLIERS)")
+    axes[1].set_title("BOXPLOT COMPARATIVO DE GANANCIAS (OUTLIERS)")
     plt.tight_layout()
     st.pyplot(fig_u2)
 
@@ -411,8 +428,8 @@ with tabs[3]:
         st.markdown(f"""
         * **$H_0$:** $\\mu_{{\\text{{PC}}}} - \\mu_{{\\text{{Consola}}}} = 0$ | **$H_1$:** $\\mu_{{\\text{{PC}}}} - \\mu_{{\\text{{Consola}}}} \\neq 0$
         * **Estadístico $t$:** `{t_stat:.4f}` | **Valor $p$:** `{p_val_t:.4e}`
-        * **Diferencia de medias:** `+$ {diff_medias:.2f} USD/mes`
-        * **IC 95%:** `[${ic_low:.2f}, ${ic_high:.2f}]`
+        * **Diferencia de medias:** `+\\${diff_medias:.2f} USD/mes`
+        * **IC 95%:** `[\\${ic_low:.2f}, \\${ic_high:.2f}]`
         """)
         st.success("✅ **Decisión:** Se rechaza $H_0$ ($p < 0.05$). Los usuarios de PC generan ingresos significativamente mayores.")
 
@@ -510,9 +527,9 @@ with tabs[5]:
 
     st.success("""
     ### ⚡ RECOMENDACIONES ESTRATÉGICAS BASADAS EN DATOS
-    1. **Parche de Optimización de FPS (U2 + U4):** Cada **+10 FPS** de estabilidad se asocia con **+$4.90 USD/mes** por usuario ($r > 0.85, p < 0.001$). Priorizar optimización gráfica en PC de gama media/baja maximiza el retorno financiero.
+    1. **Parche de Optimización de FPS (U2 + U4):** Cada **+10 FPS** de estabilidad se asocia con **+\\$4.90 USD/mes** por usuario (r > 0.85, p < 0.001). Priorizar optimización gráfica en PC de gama media/baja maximiza el retorno financiero.
     2. **Monetización y Retención por Arquetipo (U5):** Dirigir ofertas VIP al clúster *Hardcore/Whales*, micro-ofertas de entrada a *Casuales Estables* y resolución dinámica automática al grupo en *Riesgo por Lag*.
-    3. **Seguridad y Antifraude (U1 + U3):** Mantener el pipeline `SHA-256` en telemetría y bloquear cargos superiores al umbral de Tukey ($\\$95 USD) en la tienda *in-game*.
+    3. **Seguridad y Antifraude (U1 + U3):** Mantener el pipeline `SHA-256` en telemetría y bloquear cargos superiores al umbral de Tukey (**\\$81.93 USD**) en la tienda *in-game*.
     """)
 
     if mostrar_explicacion_codigo:
