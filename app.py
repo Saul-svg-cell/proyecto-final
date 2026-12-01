@@ -24,13 +24,11 @@ st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;600&display=swap');
 
-    /* Fondo principal oscuro tipo consola */
     .stApp {
         background: radial-gradient(circle at 15% 15%, #111927 0%, #070b12 60%, #030508 100%);
         color: #e2e8f0;
     }
 
-    /* Tipografía futurista para encabezados */
     h1, h2, h3 {
         font-family: 'Orbitron', sans-serif !important;
         letter-spacing: 1px;
@@ -38,13 +36,11 @@ st.markdown("""
         text-shadow: 0 0 10px rgba(0, 245, 212, 0.35);
     }
 
-    /* Barra lateral tecnológica */
     section[data-testid="stSidebar"] {
         background-color: #0a0f1a !important;
         border-right: 1px solid #00f5d444;
     }
 
-    /* Tarjetas KPI estilo HUD (ajustadas para que el texto no se recorte) */
     div[data-testid="stMetric"] {
         background: linear-gradient(135deg, rgba(16, 24, 39, 0.9), rgba(10, 15, 26, 0.95));
         border: 1px solid #00f5d466;
@@ -67,7 +63,6 @@ st.markdown("""
         white-space: nowrap;
     }
 
-    /* Pestañas estilo consola */
     button[data-baseweb="tab"] {
         font-family: 'JetBrains Mono', monospace !important;
         font-weight: 600;
@@ -80,7 +75,6 @@ st.markdown("""
         background-color: rgba(0, 245, 212, 0.08) !important;
     }
 
-    /* Banners personalizados */
     .cyber-banner {
         background: linear-gradient(90deg, rgba(0,245,212,0.12) 0%, rgba(255,0,127,0.12) 100%);
         border: 1px solid #00f5d455;
@@ -92,18 +86,23 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Configuración de estilo oscuro para Matplotlib / Seaborn
+# Configuración limpia y legible para gráficas
 plt.style.use("dark_background")
 plt.rcParams.update({
     "axes.facecolor": "#0d1321",
     "figure.facecolor": "#0a0f1a",
-    "axes.edgecolor": "#00f5d455",
+    "axes.edgecolor": "#334155",
+    "axes.grid": True,
     "grid.color": "#1e293b",
-    "text.color": "#e2e8f0",
-    "axes.labelcolor": "#94a3b8",
-    "xtick.color": "#94a3b8",
-    "ytick.color": "#94a3b8",
-    "font.family": "monospace"
+    "grid.linestyle": "--",
+    "grid.alpha": 0.6,
+    "text.color": "#f1f5f9",
+    "axes.labelcolor": "#cbd5e1",
+    "xtick.color": "#cbd5e1",
+    "ytick.color": "#cbd5e1",
+    "font.family": "sans-serif",
+    "axes.titlesize": 11,
+    "axes.titleweight": "bold"
 })
 
 PALETA_CYBER = ["#00f5d4", "#ff007f", "#fee440", "#9b5de5", "#00bbf9", "#f15bb5"]
@@ -154,7 +153,7 @@ def generar_y_anonimizar_telemetria_gamer(seed=2026):
         "ganancia_usd": np.round(ganancia_usd, 2)
     })
 
-    # Inyección intencional de problemas de calidad (U2 y U3)
+    # Problemas de calidad intencionales (U2 y U3)
     idx_nulos_fps = rng.choice(n, size=15, replace=False)
     idx_nulos_ganancia = rng.choice(n, size=12, replace=False)
     df_raw.loc[idx_nulos_fps, "fps_promedio"] = np.nan
@@ -308,7 +307,7 @@ with tabs[0]:
         st.dataframe(df_seguro.head(5), use_container_width=True)
 
 # =============================================================================
-# TAB 2: UNIDAD 2
+# TAB 2: UNIDAD 2 (GRÁFICAS CLARAS DE GANANCIAS Y FPS)
 # =============================================================================
 with tabs[1]:
     st.header("02 // ANÁLISIS EXPLORATORIO Y DETECCIÓN DE ANOMALÍAS (TUKEY)")
@@ -341,34 +340,72 @@ with tabs[1]:
         st.dataframe(resumen_fps, use_container_width=True)
 
     st.markdown(f"""
-    **Diagnóstico de Dispersión y Outliers (Regla de Tukey en Ganancias y FPS):**
-    * **Cuartiles Ganancias (USD):** Q1 = **\\${q1_gan:.2f}** | Q3 = **\\${q3_gan:.2f}** | IQR = **\\${iqr_gan:.2f}** | **Límite Superior:** **\\${lim_sup_gan:.2f} USD**.
-    * **Cuartiles Rendimiento (FPS):** Q1 = **{q1_fps:.1f} FPS** | Q3 = **{q3_fps:.1f} FPS** | IQR = **{iqr_fps:.1f} FPS** | **Límite Superior:** **{lim_sup_fps:.1f} FPS**.
+    **Diagnóstico de Dispersión y Outliers (Regla de Tukey):**
+    * **Cuartiles Ganancias (USD):** Q1 = **\\${q1_gan:.2f}** | Q3 = **\\${q3_gan:.2f}** | IQR = **\\${iqr_gan:.2f}** | **Límite Superior Normal:** **\\${lim_sup_gan:.2f} USD**.
+    * **Cuartiles Rendimiento (FPS):** Q1 = **{q1_fps:.1f} FPS** | Q3 = **{q3_fps:.1f} FPS** | IQR = **{iqr_fps:.1f} FPS** | **Límite Superior Normal:** **{lim_sup_fps:.1f} FPS**.
     * **Anomalías Detectadas:** Cobros atípicos de **\\$340.00** y **\\$315.50 USD** (duplicación en pasarela de pagos) y **240.0 FPS** (FPS desbloqueados en menú sin carga gráfica real).
-    * **Hallazgo entre Subgrupos:** PC supera a Consola en mediana de FPS y gasto, pero su desviación estándar es más del triple debido a la fragmentación de hardware.
     """)
 
-    fig_u2, axes = plt.subplots(1, 2, figsize=(12, 4.4))
-    sns.histplot(data=df_seguro, x="ganancia_usd", hue="plataforma", kde=True, ax=axes[0], palette=["#00f5d4", "#ff007f"])
-    axes[0].axvline(lim_sup_gan, color="#fee440", linestyle="--", linewidth=1.8, label=f"Tukey (${lim_sup_gan:.1f})")
-    axes[0].set_title("DISTRIBUCIÓN DE GANANCIAS CRUDAS")
-    axes[0].legend()
+    # Fila 1 de gráficas: Ganancias (USD)
+    st.subheader("📊 Gráficas de Ganancias Mensuales (USD)")
+    fig_u2_usd, axes_usd = plt.subplots(1, 2, figsize=(12, 4))
+    sns.histplot(
+        data=df_seguro, x="ganancia_usd", hue="plataforma", bins=25,
+        ax=axes_usd[0], palette={"PC": "#00f5d4", "Consola": "#ff007f"}, alpha=0.75
+    )
+    axes_usd[0].axvline(lim_sup_gan, color="#fee440", linestyle="--", linewidth=2, label=f"Límite normal (${lim_sup_gan:.0f} USD)")
+    axes_usd[0].set_title("¿Cuánto gastan los jugadores al mes?")
+    axes_usd[0].set_xlabel("Gasto Mensual por Jugador (USD)")
+    axes_usd[0].set_ylabel("Número de Jugadores")
+    axes_usd[0].legend(title="Plataforma")
 
-    sns.boxplot(data=df_seguro, x="plataforma", y="ganancia_usd", ax=axes[1], palette=["#00f5d4", "#ff007f"])
-    axes[1].set_title("BOXPLOT COMPARATIVO DE GANANCIAS (OUTLIERS)")
+    sns.boxplot(
+        data=df_seguro, x="plataforma", y="ganancia_usd", ax=axes_usd[1],
+        palette={"PC": "#00f5d4", "Consola": "#ff007f"}, width=0.45
+    )
+    axes_usd[1].axhline(lim_sup_gan, color="#fee440", linestyle="--", linewidth=1.5, label="Límite normal Tukey")
+    axes_usd[1].set_title("Comparación de Gastos: PC vs. Consola")
+    axes_usd[1].set_xlabel("Plataforma")
+    axes_usd[1].set_ylabel("Gasto Mensual (USD)")
+    axes_usd[1].legend()
     plt.tight_layout()
-    st.pyplot(fig_u2)
+    st.pyplot(fig_u2_usd)
+
+    # Fila 2 de gráficas: Rendimiento (FPS)
+    st.subheader("⚡ Gráficas de Rendimiento Técnico (FPS)")
+    fig_u2_fps, axes_fps = plt.subplots(1, 2, figsize=(12, 4))
+    sns.histplot(
+        data=df_seguro, x="fps_promedio", hue="plataforma", bins=25,
+        ax=axes_fps[0], palette={"PC": "#00f5d4", "Consola": "#ff007f"}, alpha=0.75
+    )
+    axes_fps[0].axvline(lim_sup_fps, color="#fee440", linestyle="--", linewidth=2, label=f"Límite normal ({lim_sup_fps:.0f} FPS)")
+    axes_fps[0].set_title("¿A cuántos FPS juegan los usuarios?")
+    axes_fps[0].set_xlabel("Cuadros por Segundo (FPS)")
+    axes_fps[0].set_ylabel("Número de Jugadores")
+    axes_fps[0].legend(title="Plataforma")
+
+    sns.boxplot(
+        data=df_seguro, x="plataforma", y="fps_promedio", ax=axes_fps[1],
+        palette={"PC": "#00f5d4", "Consola": "#ff007f"}, width=0.45
+    )
+    axes_fps[1].axhline(lim_sup_fps, color="#fee440", linestyle="--", linewidth=1.5, label="Límite normal Tukey")
+    axes_fps[1].set_title("Comparación de FPS: PC vs. Consola")
+    axes_fps[1].set_xlabel("Plataforma")
+    axes_fps[1].set_ylabel("Cuadros por Segundo (FPS)")
+    axes_fps[1].legend()
+    plt.tight_layout()
+    st.pyplot(fig_u2_fps)
 
 # =============================================================================
-# TAB 3: UNIDAD 3
+# TAB 3: UNIDAD 3 (ANTES VS DESPUÉS SIMPLE Y DIRECTO)
 # =============================================================================
 with tabs[2]:
     st.header("03 // PIPELINE DE LIMPIEZA Y ESTANDARIZACIÓN (ANTES VS. DESPUÉS)")
 
     st.markdown("""
-    * **Imputación por Mediana Agrupada (vs. Media):** Neutraliza el sesgo de los cobros duplicados y respeta la arquitectura distinta de PC y Consola.
-    * **Winsorización / Capping por IQR (vs. Eliminación):** Acota anomalías al límite de Tukey sin perder las horas de juego válidas del usuario.
-    * **Estandarización Z-Score ($\mu=0, \sigma=1$):** Iguala la escala entre FPS, horas y dólares para evitar sesgos de magnitud en K-Means.
+    * **Imputación por Mediana Agrupada (vs. Media):** Rellena los datos vacíos usando el valor central de cada plataforma sin que los cobros falsos alteren el resultado.
+    * **Winsorización / Capping por IQR (vs. Eliminación):** Recorta los valores exagerados al límite normal de Tukey sin borrar al jugador.
+    * **Estandarización Z-Score ($\mu=0, \sigma=1$):** Pone los FPS, horas y dólares en la misma escala para que K-Means los compare de forma justa.
     """)
 
     comp_u3 = pd.DataFrame({
@@ -398,15 +435,18 @@ with tabs[2]:
     st.table(comp_u3)
 
     fig_u3, ax3 = plt.subplots(1, 2, figsize=(12, 3.8))
-    sns.boxplot(x=df_seguro["ganancia_usd"], ax=ax3[0], color="#ff007f")
-    ax3[0].set_title("ANTES: CON OUTLIERS ($340 USD)")
-    sns.boxplot(x=df_clean["ganancia_clean"], ax=ax3[1], color="#00f5d4")
-    ax3[1].set_title("DESPUÉS: IMPUTADO Y WINSORIZADO")
+    sns.boxplot(x=df_seguro["ganancia_usd"], ax=ax3[0], color="#ff007f", width=0.4)
+    ax3[0].set_title("ANTES: Datos Crudos (Con cobros falsos de $340 USD)")
+    ax3[0].set_xlabel("Gasto Mensual (USD)")
+
+    sns.boxplot(x=df_clean["ganancia_clean"], ax=ax3[1], color="#00f5d4", width=0.4)
+    ax3[1].set_title("DESPUÉS: Datos Limpios (Sin nulos ni valores extremos)")
+    ax3[1].set_xlabel("Gasto Mensual Limpio (USD)")
     plt.tight_layout()
     st.pyplot(fig_u3)
 
 # =============================================================================
-# TAB 4: UNIDAD 4
+# TAB 4: UNIDAD 4 (INFERENCIA CLARA)
 # =============================================================================
 with tabs[3]:
     st.header("04 // INFERENCIA ESTADÍSTICA Y REGRESIÓN LINEAL")
@@ -450,18 +490,25 @@ with tabs[3]:
     fig_u4, ax4 = plt.subplots(1, 2, figsize=(12, 4.1))
     sns.regplot(
         data=df_filtrado, x="fps_clean", y="ganancia_clean", ax=ax4[0],
-        scatter_kws={"alpha": 0.65, "color": "#00f5d4"}, line_kws={"color": "#ff007f", "linewidth": 2}
+        scatter_kws={"alpha": 0.65, "color": "#00f5d4", "label": "Jugadores"},
+        line_kws={"color": "#ff007f", "linewidth": 2.5, "label": "Tendencia lineal"}
     )
-    ax4[0].set_title(f"AJUSTE LINEAL: FPS VS GANANCIAS (r = {r_pearson:.2f})")
+    ax4[0].set_title(f"A más FPS, mayor gasto mensual (Correlación r = {r_pearson:.2f})")
+    ax4[0].set_xlabel("Rendimiento en Partida (FPS)")
+    ax4[0].set_ylabel("Gasto Mensual (USD)")
+    ax4[0].legend()
 
-    sns.histplot(modelo_ols.resid, kde=True, ax=ax4[1], color="#9b5de5")
-    ax4[1].axvline(0, color="#fee440", linestyle="--")
-    ax4[1].set_title("VERIFICACIÓN DE SUPUESTO: RESIDUOS OLS")
+    sns.histplot(modelo_ols.resid, kde=True, ax=ax4[1], color="#9b5de5", bins=20)
+    ax4[1].axvline(0, color="#fee440", linestyle="--", linewidth=2, label="Error cero (Ideal)")
+    ax4[1].set_title("Verificación del Modelo: Errores centrados en cero")
+    ax4[1].set_xlabel("Diferencia entre gasto real y estimado (USD)")
+    ax4[1].set_ylabel("Número de Jugadores")
+    ax4[1].legend()
     plt.tight_layout()
     st.pyplot(fig_u4)
 
 # =============================================================================
-# TAB 5: UNIDAD 5
+# TAB 5: UNIDAD 5 (K-MEANS CON NOMBRES CLAROS EN LA GRÁFICA)
 # =============================================================================
 with tabs[4]:
     st.header("05 // SEGMENTACIÓN NO SUPERVISADA (K-MEANS + SILUETA)")
@@ -488,34 +535,45 @@ with tabs[4]:
         Ganancia_Prom=("ganancia_clean", "mean")
     ).round(2).sort_values("Ganancia_Prom", ascending=False)
 
+    mapa_nombres = {}
     nombres_gamer, acciones_gamer = [], []
-    for _, row in perfiles.iterrows():
+    for cid, row in perfiles.iterrows():
         if row["Ganancia_Prom"] >= 55:
+            etiqueta = "🏆 Hardcore / Whales"
             nombres_gamer.append("🏆 HARDCORE / WHALES (Alto FPS y Gasto)")
             acciones_gamer.append("Pases de Batalla VIP, torneos competitivos y skins exclusivas.")
         elif row["FPS_Prom"] < 65 and row["Ganancia_Prom"] < 40:
+            etiqueta = "🚨 Riesgo por Lag"
             nombres_gamer.append("🚨 RIESGO POR LAG (Bajos FPS y Retención)")
             acciones_gamer.append("Activar modo gráfico 'Rendimiento Competitivo' para evitar churn.")
         else:
+            etiqueta = "🎮 Casuales Estables"
             nombres_gamer.append("🎮 CASUALES ESTABLES (Consola / PC Medio)")
             acciones_gamer.append("Paquetes de inicio de bajo costo ($5–$10 USD) y recompensas diarias.")
+        mapa_nombres[cid] = f"{etiqueta} (Grupo {cid})"
 
+    df_clean["Perfil_Jugador"] = df_clean["cluster_id"].map(mapa_nombres)
     perfiles["Arquetipo"] = nombres_gamer
     perfiles["Acción Estratégica"] = acciones_gamer
     st.dataframe(perfiles[["Arquetipo", "Jugadores", "FPS_Prom", "Horas_Prom", "Ganancia_Prom", "Acción Estratégica"]], use_container_width=True)
 
-    fig_u5, ax5 = plt.subplots(1, 2, figsize=(12, 4.2))
-    ax5[0].plot(ks, siluetas, marker="o", linewidth=2.2, color="#00f5d4")
-    ax5[0].axvline(mejor_k, color="#ff007f", linestyle="--", label=f"Óptimo k={mejor_k}")
-    ax5[0].set_title("CURVA DE COEFICIENTE DE SILUETA")
-    ax5[0].set_xlabel("Número de Clústeres (k)")
+    fig_u5, ax5 = plt.subplots(1, 2, figsize=(12, 4.3))
+    ax5[0].plot(ks, siluetas, marker="o", markersize=8, linewidth=2.5, color="#00f5d4")
+    ax5[0].axvline(mejor_k, color="#ff007f", linestyle="--", linewidth=2, label=f"Mejor opción: k = {mejor_k}")
+    ax5[0].set_title("¿Cuántos grupos son ideales? (Puntaje de Silueta)")
+    ax5[0].set_xlabel("Cantidad de Grupos Probados (k)")
+    ax5[0].set_ylabel("Calidad de Separación (Silueta)")
     ax5[0].legend()
 
     sns.scatterplot(
         data=df_clean, x="fps_clean", y="ganancia_clean",
-        hue="cluster_id", size="horas_jugadas", palette=PALETA_CYBER[:k_seleccionado], ax=ax5[1]
+        hue="Perfil_Jugador", palette=PALETA_CYBER[:k_seleccionado],
+        s=70, alpha=0.85, ax=ax5[1]
     )
-    ax5[1].set_title(f"CLÚSTERES DE JUGADORES (k={k_seleccionado})")
+    ax5[1].set_title(f"Mapa de Perfiles de Jugadores (k = {k_seleccionado})")
+    ax5[1].set_xlabel("Rendimiento en Partida (FPS)")
+    ax5[1].set_ylabel("Gasto Mensual (USD)")
+    ax5[1].legend(title="Segmento", fontsize=8.5)
     plt.tight_layout()
     st.pyplot(fig_u5)
 
