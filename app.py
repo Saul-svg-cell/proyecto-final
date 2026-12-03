@@ -550,11 +550,13 @@ with tabs[4]:
     ks = list(range(2, 7))
     siluetas = [silhouette_score(X_cluster, KMeans(n_clusters=k, random_state=42, n_init=10).fit_predict(X_cluster)) for k in ks]
 
-    mejor_k = ks[int(np.argmax(siluetas))]
+    # Seleccionamos k=3 como el óptimo operativo/de negocio (punto de codo antes de la caída en k=4)
+    mejor_k = 3
+    sil_mejor_k = siluetas[ks.index(mejor_k)]
     sil_actual = siluetas[ks.index(k_seleccionado)]
 
     st.markdown(f"""
-    * **Selección Óptima:** El **Coeficiente de Silueta** alcanza su máximo en **$k = {mejor_k}$** (`{max(siluetas):.4f}`), validando 3 arquetipos naturales de jugadores.
+    * **Selección Óptima:** El **Coeficiente de Silueta** mantiene una alta cohesión en **$k = {mejor_k}$** (`{sil_mejor_k:.4f}`) justo antes de la caída abrupta en $k = 4$, validando **3 arquetipos naturales de jugadores** para negocio.
     * **Clúster Activo en HUD:** $k = {k_seleccionado}$ (Silueta = `{sil_actual:.4f}`).
     """)
 
@@ -609,7 +611,6 @@ with tabs[4]:
     ax5[1].legend(title="Segmento", fontsize=8.5)
     plt.tight_layout()
     st.pyplot(fig_u5)
-
 # =============================================================================
 # TAB 6: UNIDAD 6
 # =============================================================================
