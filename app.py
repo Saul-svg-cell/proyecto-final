@@ -397,53 +397,86 @@ with tabs[1]:
     st.pyplot(fig_u2_fps)
 
 # =============================================================================
-# TAB 3: UNIDAD 3 (ANTES VS DESPUÉS SIMPLE Y DIRECTO)
+# TAB 3: UNIDAD 3 (ANTES VS DESPUÉS EN GANANCIAS Y FPS)
 # =============================================================================
 with tabs[2]:
     st.header("03 // PIPELINE DE LIMPIEZA Y ESTANDARIZACIÓN (ANTES VS. DESPUÉS)")
 
     st.markdown("""
-    * **Imputación por Mediana Agrupada (vs. Media):** Rellena los datos vacíos usando el valor central de cada plataforma sin que los cobros falsos alteren el resultado.
-    * **Winsorización / Capping por IQR (vs. Eliminación):** Recorta los valores exagerados al límite normal de Tukey sin borrar al jugador.
+    * **Imputación por Mediana Agrupada (vs. Media):** Rellena los datos vacíos en **Ganancias** y **FPS** usando el valor central de cada plataforma sin que los valores falsos alteren el resultado.
+    * **Winsorización / Capping por IQR (vs. Eliminación):** Recorta tanto los cobros duplicados (`$340 USD`) como los `240 FPS` del menú al límite normal de Tukey sin borrar al jugador.
     * **Estandarización Z-Score ($\mu=0, \sigma=1$):** Pone los FPS, horas y dólares en la misma escala para que K-Means los compare de forma justa.
     """)
 
     comp_u3 = pd.DataFrame({
         "MÉTRICA": [
-            "Nulos en Ganancia (USD)", "Nulos en FPS", "Media Ganancia (USD)",
-            "Desv. Estándar Ganancia", "Máximo Ganancia (USD)",
-            "Media Z-Score", "Std Z-Score"
+            "Valores Nulos (Vacíos)",
+            "Media (Promedio)",
+            "Desviación Estándar",
+            "Valor Máximo",
+            "Media Z-Score (Estandarizado)",
+            "Std Z-Score (Estandarizado)"
         ],
-        "ANTES (RAW)": [
-            int(df_seguro["ganancia_usd"].isna().sum()),
-            int(df_seguro["fps_promedio"].isna().sum()),
-            round(df_seguro["ganancia_usd"].mean(), 2),
-            round(df_seguro["ganancia_usd"].std(), 2),
-            round(df_seguro["ganancia_usd"].max(), 2),
-            "N/A", "N/A"
+        "GANANCIAS ANTES": [
+            f"{int(df_seguro['ganancia_usd'].isna().sum())}",
+            f"${df_seguro['ganancia_usd'].mean():.2f}",
+            f"${df_seguro['ganancia_usd'].std():.2f}",
+            f"${df_seguro['ganancia_usd'].max():.2f}",
+            "N/A",
+            "N/A"
         ],
-        "DESPUÉS (CLEAN)": [
-            int(df_clean["ganancia_clean"].isna().sum()),
-            int(df_clean["fps_clean"].isna().sum()),
-            round(df_clean["ganancia_clean"].mean(), 2),
-            round(df_clean["ganancia_clean"].std(), 2),
-            round(df_clean["ganancia_clean"].max(), 2),
-            round(df_clean["ganancia_z"].mean(), 4),
-            round(df_clean["ganancia_z"].std(), 4)
+        "GANANCIAS DESPUÉS": [
+            f"{int(df_clean['ganancia_clean'].isna().sum())}",
+            f"${df_clean['ganancia_clean'].mean():.2f}",
+            f"${df_clean['ganancia_clean'].std():.2f}",
+            f"${df_clean['ganancia_clean'].max():.2f}",
+            f"{df_clean['ganancia_z'].mean():.4f}",
+            f"{df_clean['ganancia_z'].std():.4f}"
+        ],
+        "FPS ANTES": [
+            f"{int(df_seguro['fps_promedio'].isna().sum())}",
+            f"{df_seguro['fps_promedio'].mean():.2f} FPS",
+            f"{df_seguro['fps_promedio'].std():.2f} FPS",
+            f"{df_seguro['fps_promedio'].max():.1f} FPS",
+            "N/A",
+            "N/A"
+        ],
+        "FPS DESPUÉS": [
+            f"{int(df_clean['fps_clean'].isna().sum())}",
+            f"{df_clean['fps_clean'].mean():.2f} FPS",
+            f"{df_clean['fps_clean'].std():.2f} FPS",
+            f"{df_clean['fps_clean'].max():.1f} FPS",
+            f"{df_clean['fps_z'].mean():.4f}",
+            f"{df_clean['fps_z'].std():.4f}"
         ]
     })
     st.table(comp_u3)
 
-    fig_u3, ax3 = plt.subplots(1, 2, figsize=(12, 3.8))
-    sns.boxplot(x=df_seguro["ganancia_usd"], ax=ax3[0], color="#ff007f", width=0.4)
-    ax3[0].set_title("ANTES: Datos Crudos (Con cobros falsos de $340 USD)")
-    ax3[0].set_xlabel("Gasto Mensual (USD)")
+    # Gráficas Antes vs Después: Ganancias (USD)
+    st.subheader("💰 Impacto de la Limpieza en Ganancias (USD)")
+    fig_u3_usd, ax3_usd = plt.subplots(1, 2, figsize=(12, 3.6))
+    sns.boxplot(x=df_seguro["ganancia_usd"], ax=ax3_usd[0], color="#ff007f", width=0.4)
+    ax3_usd[0].set_title("ANTES: Ganancias Crudas (Con cobros falsos de $340 USD)")
+    ax3_usd[0].set_xlabel("Gasto Mensual (USD)")
 
-    sns.boxplot(x=df_clean["ganancia_clean"], ax=ax3[1], color="#00f5d4", width=0.4)
-    ax3[1].set_title("DESPUÉS: Datos Limpios (Sin nulos ni valores extremos)")
-    ax3[1].set_xlabel("Gasto Mensual Limpio (USD)")
+    sns.boxplot(x=df_clean["ganancia_clean"], ax=ax3_usd[1], color="#00f5d4", width=0.4)
+    ax3_usd[1].set_title("DESPUÉS: Ganancias Limpias (Sin nulos ni valores extremos)")
+    ax3_usd[1].set_xlabel("Gasto Mensual Limpio (USD)")
     plt.tight_layout()
-    st.pyplot(fig_u3)
+    st.pyplot(fig_u3_usd)
+
+    # Gráficas Antes vs Después: Rendimiento (FPS)
+    st.subheader("⚡ Impacto de la Limpieza en Rendimiento (FPS)")
+    fig_u3_fps, ax3_fps = plt.subplots(1, 2, figsize=(12, 3.6))
+    sns.boxplot(x=df_seguro["fps_promedio"], ax=ax3_fps[0], color="#ff007f", width=0.4)
+    ax3_fps[0].set_title("ANTES: FPS Crudos (Con pico irreal de 240 FPS)")
+    ax3_fps[0].set_xlabel("Cuadros por Segundo (FPS)")
+
+    sns.boxplot(x=df_clean["fps_clean"], ax=ax3_fps[1], color="#00f5d4", width=0.4)
+    ax3_fps[1].set_title("DESPUÉS: FPS Limpios (Sin nulos ni picos de menú)")
+    ax3_fps[1].set_xlabel("Cuadros por Segundo Limpios (FPS)")
+    plt.tight_layout()
+    st.pyplot(fig_u3_fps)
 
 # =============================================================================
 # TAB 4: UNIDAD 4 (INFERENCIA CLARA)
